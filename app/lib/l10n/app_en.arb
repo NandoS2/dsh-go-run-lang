@@ -5881,6 +5881,7 @@
   "localeRu": "Русский",
   "localeEs": "Español",
   "localeKo": "한국어",
+  "localePt": "Português (Brasil)",
   "localEnvChooseTitle": "Where should DSH run?",
   "localEnvChooseMessage": "You can change this later in Settings",
   "localEnvThisPhoneDetail": "{storage} MB storage · {memory} MB memory",
