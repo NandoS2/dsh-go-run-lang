@@ -1,0 +1,50 @@
+{
+  "@@locale": "pt",
+  "fileSharingTitle": "Compartilhamento do diretório Ubuntu",
+  "fileSharingWorkspaceTitle": "Compartilhar o diretório do espaço de trabalho",
+  "fileSharingWorkspaceHint": "Deixe gerenciadores de arquivos ou apps externos lerem e gravarem em /root/workspace enquanto o motor roda.",
+  "fileSharingWorkspaceActive": "Ativado: apps compatíveis com SAF podem acessar /root/workspace.",
+  "fileSharingRootMaintenanceTitle": "Rootfs do Ubuntu (modo manutenção)",
+  "fileSharingRootMaintenanceHint": "Avançado: para o motor e trava a inicialização para gerenciadores de arquivos corrigirem bibliotecas ou config do sistema no rootfs.",
+  "fileSharingRootMaintenanceActive": "Modo manutenção ativo: a inicialização do motor está travada. Desligue quando terminar.",
+  "fileSharingOpenFilesTitle": "Abrir no gerenciador de arquivos",
+  "fileSharingOpenFilesHint": "Exposto só via Android SAF; este diretório não aparece por USB (MTP).",
+  "fileSharingWorking": "Trabalhando…",
+  "fileSharingEnableRootTitle": "Ligar o modo manutenção do rootfs do Ubuntu?",
+  "fileSharingEnableRootBody": "Isto para o Ubuntu e o motor do DSH por completo e trava a inicialização do motor para edições externas não colidirem com um contêiner em execução.\n\nO rootfs inteiro (incluindo bibliotecas de sistema, scripts e config) ficará exposto aos gerenciadores de arquivos SAF que você autorizar. Desligue o modo manutenção logo após os reparos para voltar a iniciar o motor.",
+  "fileSharingEnableRootConfirm": "Parar o motor e ativar",
+  "fileSharingDisableRootTitle": "Desligar o modo manutenção e retomar",
+  "fileSharingBannerTitle": "O modo manutenção do rootfs do Ubuntu está ligado",
+  "fileSharingBannerBody": "A inicialização do motor está travada enquanto o rootfs está exposto a gerenciadores de arquivos externos. Desligue quando os reparos terminarem.",
+  "fileSharingBannerOpen": "Guia de montagem",
+  "fileSharingBannerExitAndStart": "Sair e iniciar o motor",
+  "fileSharingBannerExitOnly": "Sair da manutenção",
+  "fileSharingMountGuideTitle": "Como montar as pastas do DSH Go",
+  "fileSharingMountGuideBody": "Seu sistema não expõe o seletor DocumentsUI (comum em algumas ROMs Android personalizadas). Monte manualmente com um gerenciador de arquivos SAF:\n\n1. Abra o MT Manager ou o Material Files\n2. Escolha \"Adicionar armazenamento local\" / \"Storage Access Framework\" na barra lateral\n3. Selecione a entrada do espaço de trabalho ou do rootfs do DSH Go para conceder acesso\n\nObs.: esta pasta não aparece por USB (MTP). Desligar o interruptor revoga na hora o acesso de favoritos salvos.",
+  "fileSharingMountGuideEnableFirst": "Ligue primeiro o compartilhamento do espaço de trabalho ou o modo manutenção do rootfs do Ubuntu, depois monte pelo seu gerenciador de arquivos.",
+  "fileSharingFailureAction": "Manutenção do rootfs",
+  "fileSharingEngineLocked": "Modo manutenção do rootfs (inicialização travada)",
+  "fileSharingUnavailable": "O compartilhamento de diretório do Ubuntu não é suportado nesta versão. Atualize o app.",
+  "fileSharingSaveFailed": "Não foi possível salvar a configuração de compartilhamento. Tente de novo.",
+  "fileSharingErrorLocked": "O modo manutenção do rootfs está ligado. Desligue antes de iniciar o motor.",
+  "fileSharingErrorFailed": "A operação não terminou. Confira o estado e os registros do motor.",
+  "fileSharingBackupTitle": "Fazer backup do diretório home",
+  "fileSharingBackupHint": "Salve os arquivos de /root, incluindo os ocultos, como um ZIP.",
+  "fileSharingBackupBody": "O ZIP não é criptografado e pode conter conversas, chaves e dados de acesso. Escolha um local confiável e mantenha-o privado.\n\nLinks simbólicos e arquivos especiais são ignorados. Mantenha o modo de manutenção ativado e evite editar arquivos até o salvamento terminar.",
+  "fileSharingBackupSaved": "Arquivos com backup: {files}. Itens ignorados: {skipped}.",
+  "@fileSharingBackupSaved": {
+    "placeholders": {
+      "files": {
+        "type": "int"
+      },
+      "skipped": {
+        "type": "int"
+      }
+    }
+  },
+  "fileSharingBackupFailed": "O backup não foi concluído. Verifique o modo de manutenção e o espaço livre, depois descarte o ZIP incompleto antes de tentar novamente.",
+  "fileSharingBackupDestination": "Escolha um local fora das pastas compartilhadas do DSH Go.",
+  "fileSharingBackupUnavailable": "Não é possível escolher um local. Verifique o modo de manutenção ou copie os arquivos manualmente em um gerenciador de arquivos.",
+  "fileSharingBackupDshOnly": "Fazer backup apenas de /root/.dsh",
+  "fileSharingBackupDshOnlyHint": "Inclui conversas legíveis, caches de histórico e configurações desta pasta. Exclui o workspace e outras pastas."
+}

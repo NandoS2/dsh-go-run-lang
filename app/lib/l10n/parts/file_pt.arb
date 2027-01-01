@@ -1,0 +1,23 @@
+{
+  "@@locale": "pt",
+  "fileImageName": "imagem",
+  "fileSharedText": "Texto compartilhado.txt",
+  "fileChatFallback": "conversa",
+  "fileUploadToHost": "Enviar arquivos para o computador",
+  "fileUploadToHostHint": "Para o espaço de trabalho desta conversa no computador, sem compressão",
+  "fileUploadProgress": "Enviando {done}/{total}: {name}",
+  "fileUploadDone": "Enviado para o computador: {names}",
+  "fileUploadFailed": "Não foi possível enviar para o computador",
+  "fileUploadPercent": "{percent}% · {name}",
+  "fileDisplayOptions": "Classificar e exibir",
+  "fileSortByName": "Por nome",
+  "fileSortRecent": "Modificados recentemente primeiro",
+  "fileSortLargest": "Maiores arquivos primeiro",
+  "fileShowHidden": "Mostrar arquivos e pastas ocultos",
+  "fileHiddenOnly": "Esta pasta contém apenas itens ocultos",
+  "fileWordText": "Visualizar texto",
+  "fileWordLayout": "Ver layout do PDF",
+  "fileWordTextNote": "A visualização de texto omite imagens e o layout original.",
+  "fileRecentlyViewed": "Visualizados recentemente",
+  "fileClearRecentlyViewed": "Limpar histórico de arquivos desta conversa"
+}
