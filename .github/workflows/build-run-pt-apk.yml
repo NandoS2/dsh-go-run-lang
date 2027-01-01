@@ -1,0 +1,149 @@
+# Workflow proprio do fork (fora do upstream): compila o APK "DSH Run" pt-BR.
+# Instala ao lado do DSH Go (pacote ...dsh_app.run, rotulo "DSH Run"), com
+# feed de atualizacao proprio no release deste repositorio.
+name: Build Run APK (pt-BR)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths-ignore:
+      - "**.md"
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      TZ: America/Bahia
+      GRADLE_OPTS: -Xmx4096m -XX:MaxMetaspaceSize=1024m -XX:ReservedCodeCacheSize=512m -Dorg.gradle.daemon=false -Dorg.gradle.vfs.watch=false
+      NDK_VERSION: 28.2.13676358
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.7
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.22.3
+
+      - name: Install the NDK the tawcroot helper needs
+        run: |
+          set -euo pipefail
+          SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          [ -d "$SDK/cmdline-tools/latest/bin" ] || SDK=/usr/local/lib/android/sdk
+          echo "SDK=$SDK"
+          export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
+          yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$SDK/cmdline-tools/latest/bin/sdkmanager" "ndk;${NDK_VERSION}" "cmake;3.22.1"
+          ls -d "$SDK/ndk/${NDK_VERSION}"
+
+      - name: Build the arm64 Linux runtime (rootfs)
+        run: runtime/build-runtime.sh arm64-v8a
+
+      - name: Free disk space
+        run: |
+          echo "before:"; df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android/sdk/system-images \
+                      /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL 2>/dev/null || true
+          docker image prune -af 2>/dev/null || true
+          echo "after:"; df -h /
+
+      - name: Flutter dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Restaurar keystore de assinatura fixa
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KS_STORE_PASS: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KS_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KS" ]; then echo "sem keystore nos secrets; build saira com chave de debug"; exit 0; fi
+          echo "$KS" | base64 -d > "$RUNNER_TEMP/dsh-run-pt.jks"
+          cat > app/android/key.properties <<EOF2
+          storeFile=$RUNNER_TEMP/dsh-run-pt.jks
+          storePassword=$KS_STORE_PASS
+          keyAlias=$KS_ALIAS
+          keyPassword=$KS_KEY_PASS
+          EOF2
+          chmod 600 "$RUNNER_TEMP/dsh-run-pt.jks"
+          echo "keystore restaurada para assinatura"
+
+      - name: Build the Run APK
+        env:
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_NDK_HOME: /usr/local/lib/android/sdk/ndk/28.2.13676358
+        run: |
+          set -o pipefail
+          df -h /
+          tooling/build-apk.sh --run --no-companion -f arm64 \
+            -- --dart-define=DSH_UPDATE_FEED=https://github.com/${{ github.repository }}/releases/latest/download/update.json 2>&1 | tail -80
+
+      - name: List built APKs
+        run: ls -lh app/build/app/outputs/flutter-apk/
+
+      - name: Publicar release + update.json
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          set -euo pipefail
+          APK=app/build/app/outputs/flutter-apk/app-arm64-release.apk
+          if [ ! -f "$APK" ]; then echo "sem APK; nada a publicar"; exit 0; fi
+
+          VERSION=$(sed -n 's/^version: *//p' app/pubspec.yaml | cut -d'+' -f1 | tr -d ' ')
+          TAG="run-pt-v${VERSION}"
+          ASSET="dsh-run-${VERSION}-arm64.apk"
+
+          cp "$APK" "$ASSET"
+          SIZE=$(stat -c %s "$ASSET")
+          SHA=$(sha256sum "$ASSET" | cut -d' ' -f1)
+
+          python3 - "$VERSION" "$TAG" "$ASSET" "$SIZE" "$SHA" <<'PY' > update.json
+          import json, sys
+          version, tag, name, size, sha = sys.argv[1:6]
+          print(json.dumps({
+              "schema": 1,
+              "version": version,
+              "tag": tag,
+              "title": "DSH Run PT " + version,
+              "notes": "Traducao pt-BR do DSH Run (somente idioma).",
+              "assets": {"arm64": {"name": name, "url": "https://github.com/${{ github.repository }}/releases/download/" + tag + "/" + name, "size": int(size), "sha256": sha}},
+              "channel": "run",
+          }, ensure_ascii=False, indent=1))
+          PY
+
+          cat update.json
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ASSET" update.json --clobber
+          else
+            gh release create "$TAG" "$ASSET" update.json \
+              --title "DSH Run PT $VERSION" \
+              --notes "Traducao pt-BR do DSH Run (somente idioma)."
+          fi
+          echo "### Release $TAG publicado ($(numfmt --to=iec "$SIZE"))" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dsh-run-pt-apk
+          path: |
+            app/build/app/outputs/flutter-apk/*.apk
+            app/build/app/outputs/flutter-apk/*.json
+          if-no-files-found: warn
+          retention-days: 14
